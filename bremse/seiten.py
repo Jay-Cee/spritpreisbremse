@@ -166,7 +166,7 @@ def fakten(daten, letzter, jetzt, cfg):
              ("Nächste Abfrage", naechster_abruf(jetzt))]
     if len(liste) > 1:
         (_, teuer), (marke, billig) = liste[0], liste[-1]
-        paare.append(("Derzeit am günstigsten",
+        paare.append(("Derzeit am günstigsten*",
                       f"{escape(marke)}, {cent(teuer - billig)} Cent billiger"))
     return '<dl class="fakten">' + "".join(
         f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a, b in paare) + "</dl>"
