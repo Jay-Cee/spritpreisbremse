@@ -37,4 +37,4 @@ Gewähr, Benutzung auf eigene Verantwortung.
 
 PolyForm Noncommercial 1.0.0, siehe LICENSE.md. Nichtkommerzielle Nutzung ist erlaubt.
 
-Required Notice: Copyright 2027 Jensemann (https://github.com/Jay-Cee/spritpreisbremse)
+Required Notice: Copyright 2027 JenseMann (https://github.com/Jay-Cee/spritpreisbremse)
