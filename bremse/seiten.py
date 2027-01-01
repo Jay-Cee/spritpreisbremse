@@ -8,7 +8,6 @@ from html import escape
 from pathlib import Path
 from string import Template
 
-from .abruf import QUELLE
 from .auswertung import (folgequartal, quartal, quartalsbeginn, quartalsende, rangliste,
                          vorquartal)
 from .gemeinsam import ABRUFMINUTE, STUNDEN, Fehler
@@ -49,7 +48,6 @@ def startseite(daten, jetzt, cfg, ergebnisse):
         tafel=tafel(zeilen) if zeilen else "<p>Die ersten Werte erscheinen in Kürze.</p>",
         fazit=satz_aktuell(jetzt, ergebnisse) + satz_ausblick(daten, jetzt, cfg),
         fakten=fakten(daten, letzter, jetzt, cfg) if letzter else "",
-        quelle=QUELLE,
         impressum=link_impressum(cfg) or ".")
     return geruest("Spritpreisbremse", inhalt, kopf=(
         '<meta name="description" content="Die drei teuersten Tankstellenmarken in Deutschland '
@@ -62,7 +60,7 @@ def info(cfg):
     if namen:
         liste = " und ".join(filter(None, [", ".join(namen[:-1]), namen[-1]]))
         ohne = f", ohne {liste}, weil das keine einzelnen Marken sind"
-    inhalt = vorlage("info.html", von=STUNDEN[0], bis=STUNDEN[-1], ohne=ohne, quelle=QUELLE,
+    inhalt = vorlage("info.html", von=STUNDEN[0], bis=STUNDEN[-1], ohne=ohne,
                      mindestens=cfg["auswertung"]["mindestens"], impressum=link_impressum(cfg))
     return geruest("Warum und wie ich rechne – Spritpreisbremse", inhalt, klasse="seite text")
 
