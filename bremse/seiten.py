@@ -3,13 +3,13 @@
 Texte und Aussehen stehen in den Vorlagen. Hier wird nur ausgerechnet, was an die
 Stellen mit einem $-Zeichen kommt.
 """
+import re
 from datetime import timedelta
 from html import escape
 from pathlib import Path
 from string import Template
 
-from .auswertung import (folgequartal, quartal, quartalsbeginn, quartalsende, rangliste,
-                         vorquartal)
+from .auswertung import folgequartal, quartal, quartalsende, rangliste, vorquartal
 from .gemeinsam import ABRUFMINUTE, STUNDEN, Fehler
 
 VORLAGEN = Path(__file__).resolve().parent.parent / "vorlagen"
@@ -40,13 +40,13 @@ def startseite(daten, jetzt, cfg, ergebnisse):
     zeilen = zeitraum_zeilen(daten, jetzt, letzter, cfg) if daten else []
     warnung = ""
     if letzter and jetzt - letzter > timedelta(hours=24):
-        warnung = (f"<p><strong>Seit dem {letzter:%d.%m.%Y, %H:%M} Uhr kamen keine neuen "
+        warnung = (f"<p><strong>Seit dem {datum(letzter)}, {letzter.hour}:{letzter:%M} Uhr kamen keine neuen "
                    "Preise an.</strong></p>")
     inhalt = vorlage(
         "index.html",
+        satz=satz_marke(daten, jetzt, cfg, ergebnisse),
         warnung=warnung,
         tafel=tafel(zeilen) if zeilen else "<p>Die ersten Werte erscheinen in Kürze.</p>",
-        fazit=satz_aktuell(jetzt, ergebnisse) + satz_ausblick(daten, jetzt, cfg),
         fakten=fakten(daten, letzter, jetzt, cfg) if letzter else "",
         impressum=link_impressum(cfg) or ".")
     return geruest("Spritpreisbremse", inhalt, kopf=(
@@ -69,15 +69,13 @@ def preistraeger(jetzt, cfg, ergebnisse):
     if ergebnisse:
         zeilen = ""
         for q, (liste, _) in ergebnisse.items():
-            folge = folgequartal(q)
-            zeilen += vorlage("preistraeger_zeile.html", quartal=q[1], jahr=q[0],
-                              marke=escape(liste[0][0]), folgequartal=folge[1], folgejahr=folge[0])
+            zeilen += vorlage("preistraeger_zeile.html", **satz_werte(q, liste))
         mehrere = len({liste[0][0] for liste, _ in ergebnisse.values()}) > 1
         text = vorlage("preistraeger_liste.html", zeilen=zeilen,
                        haben="haben" if mehrere else "hat")
     else:
         ab = quartalsende(quartal(jetzt)) + timedelta(days=1)
-        text = vorlage("preistraeger_leer.html", ab=f"{tag(ab)}{ab.year}")
+        text = vorlage("preistraeger_leer.html", ab=datum(ab))
     inhalt = vorlage("preistraeger.html", liste=text, impressum=link_impressum(cfg))
     return geruest("Preisträger der Vergangenheit – Spritpreisbremse", inhalt)
 
@@ -119,11 +117,12 @@ def zeitraum_zeilen(daten, jetzt, letzter, cfg):
 
 def zeile(name, klein, liste):
     felder = "".join(
-        f'<td><span class="platz">Platz {i}</span><span class="marke">{escape(m)}</span>'
+        f'<td><span class="platz">Platz {i}</span><span class="marke">{trennbar(m)}</span>'
         f'<span class="preis">{euro(w)}</span></td>'
         for i, (m, w) in enumerate(liste[:3], 1))
     zusatz = "".join(f"<span>{k}</span>" for k in klein)
-    return f'<tr><th scope="row"><b>{name}</b>{zusatz}</th>{felder}</tr>'
+    klasse = ' class="quartal"' if name == "Quartalsschnitt" else ""
+    return f'<tr{klasse}><th scope="row"><b>{name}</b>{zusatz}</th>{felder}</tr>'
 
 
 def tafel(zeilen):
@@ -132,31 +131,32 @@ def tafel(zeilen):
             f'<tbody>{"".join(zeilen)}</tbody></table></div>')
 
 
-def satz_aktuell(jetzt, ergebnisse):
-    """Das feste Ergebnis des Vorquartals, falls es eines gibt."""
-    vorher = vorquartal(quartal(jetzt))
-    if vorher not in ergebnisse:
-        return ""
-    liste, abfragen = ergebnisse[vorher]
-    marke, wert = liste[0]
-    return vorlage("satz_aktuell.html", marke=escape(marke), quartal=vorher[1], jahr=vorher[0],
-                   preis=euro(wert), abfragen=abfragen)
+def satz_marke(daten, jetzt, cfg, ergebnisse):
+    """Der Satz unter der Überschrift.
 
-
-def satz_ausblick(daten, jetzt, cfg):
-    """Der vorläufige Ausblick auf das nächste Quartal."""
+    Mit abgeschlossenem Vorquartal steht dessen Ergebnis oben und der Ausblick klein
+    darunter. Ohne Vorquartal ist der vorläufige Stand selbst der Hauptsatz.
+    """
     q = quartal(jetzt)
+    vorher = vorquartal(q)
+    satz = ""
+    if vorher in ergebnisse:
+        satz = vorlage("satz_aktuell.html", **satz_werte(vorher, ergebnisse[vorher][0]))
     liste, _ = rangliste([z for z in daten if quartal(z["zeitpunkt"]) == q], cfg)
-    if not liste:
-        return ""
-    ende = quartalsende(q)
-    return vorlage("satz_ausblick.html", marke=escape(liste[0][0]),
-                   ab=tag(quartalsbeginn(folgequartal(q))), ende=f"{tag(ende)}{ende.year}")
+    if liste:
+        satz += vorlage("satz_ausblick.html" if satz else "satz_vorlaeufig.html",
+                        ende=datum(quartalsende(q)), **satz_werte(q, liste))
+    return satz
+
+
+def satz_werte(q, liste):
+    """Die teuerste Marke aus Quartal q, dazu q und das Quartal danach."""
+    return {"marke": escape(liste[0][0]), "quartal": kurz(q), "folgequartal": kurz(folgequartal(q))}
 
 
 def fakten(daten, letzter, jetzt, cfg):
     liste, _ = rangliste([z for z in daten if z["zeitpunkt"] == letzter], cfg)
-    paare = [("Letzte Abfrage", f"{tag(letzter)}{letzter.year}, {letzter.hour}:{letzter:%M} Uhr"),
+    paare = [("Letzte Abfrage", f"{datum(letzter)}, {letzter.hour}:{letzter:%M} Uhr"),
              ("Nächste Abfrage", naechster_abruf(jetzt))]
     if len(liste) > 1:
         (_, teuer), (marke, billig) = liste[0], liste[-1]
@@ -217,3 +217,17 @@ def cent(w):
 
 def tag(d):
     return f"{d.day}.{d.month}."
+
+
+def datum(d):
+    return f"{tag(d)}{d.year}"
+
+
+def kurz(q):
+    """(2027, 1) -> 'Q1/2027'"""
+    return f"Q{q[1]}/{q[0]}"
+
+
+def trennbar(marke):
+    """Erlaubt in schmalen Spalten den Umbruch 'Total|Energies' statt mitten im Wort."""
+    return re.sub(r"(?<=[a-zäöüß])(?=[A-ZÄÖÜ])", "<wbr>", escape(marke))

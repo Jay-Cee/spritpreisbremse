@@ -18,14 +18,57 @@ class Seiten(unittest.TestCase):
     def setUp(self):
         self.cfg = konfiguration()
 
-    def bauen(self, zeilen, ergebnisse):
-        return seiten.alle_seiten(zeilen, JETZT, self.cfg, ergebnisse)
+    def bauen(self, zeilen, ergebnisse, jetzt=JETZT):
+        """Baut die Seiten. Geschützte Leerzeichen werden normale, damit die Tests lesbar bleiben."""
+        fertig = seiten.alle_seiten(zeilen, jetzt, self.cfg, ergebnisse)
+        return {name: html.replace("&nbsp;", " ") for name, html in fertig.items()}
 
-    def test_startseite_nennt_beide_marken(self):
+    def test_mit_vorquartal_steht_das_ergebnis_oben(self):
         html = self.bauen(daten(), ERGEBNIS)["index.html"]
-        self.assertIn("nicht bei: Beta &amp; Co<", html)
-        self.assertIn("ab 1.7. für ein Quartal nicht bei Alpha tanken", html)
+        fest = html.index('<p class="satz"><span>Beta &amp; Co war im Q1/2027 am teuersten.</span> '
+                          "<span>Bei Beta &amp; Co tanke ich deswegen im Q2/2027 nicht.</span></p>")
+        ausblick = html.index('<p class="leise ausblick">Im Q2/2027 bisher am teuersten: '
+                              "Alpha. Festlegung am 30.6.2027.</p>")
+        self.assertTrue(html.index("</h1>") < fest < ausblick < html.index("Mittelwert aus")
+                        < html.index('<div class="tafel">'))
+        self.assertEqual(html.count('class="satz"'), 1)
         self.assertIn("2,20<sup>0</sup>", html)
+
+    def test_ohne_vorquartal_ist_der_satz_vorlaeufig(self):
+        wann = datetime(2027, 2, 3, 13, 17, tzinfo=ZEITZONE)
+        html = self.bauen(daten(wann), {}, wann)["index.html"]
+        self.assertIn("<span>Alpha ist im Q1/2027 bisher am teuersten.</span> <span>Bei Alpha "
+                      "werde ich deswegen im Q2/2027 nicht tanken.</span>", html)
+        self.assertIn('<p class="leise ausblick">Festlegung am 31.3.2027.</p>', html)
+        self.assertNotIn("bisher am teuersten:", html)
+
+    def test_jahreswechsel_vorlaeufig(self):
+        wann = datetime(2027, 11, 3, 13, 17, tzinfo=ZEITZONE)
+        html = self.bauen(daten(wann), {}, wann)["index.html"]
+        self.assertIn("Alpha ist im Q4/2027 bisher am teuersten.", html)
+        self.assertIn("deswegen im Q1/2028 nicht tanken.", html)
+        self.assertIn("Festlegung am 31.12.2027.", html)
+
+    def test_jahreswechsel_mit_ergebnis(self):
+        wann = datetime(2028, 1, 1, 7, 17, tzinfo=ZEITZONE)
+        html = self.bauen(daten(wann), {(2027, 4): ERGEBNIS[2027, 1]}, wann)["index.html"]
+        self.assertIn("Beta &amp; Co war im Q4/2027 am teuersten.", html)
+        self.assertIn("deswegen im Q1/2028 nicht.", html)
+        self.assertIn("Im Q1/2028 bisher am teuersten: Alpha. Festlegung am 31.3.2028.", html)
+
+    def test_nur_der_quartalsschnitt_ist_hervorgehoben(self):
+        html = self.bauen(daten(), {})["index.html"]
+        for name in ("Tag", "Woche", "Monat"):
+            self.assertIn(f'<tr><th scope="row"><b>{name}</b>', html)
+        self.assertIn('<tr class="quartal"><th scope="row"><b>Quartalsschnitt</b>', html)
+
+    def test_ueberschrift_verlinkt_die_berechnung(self):
+        html = self.bauen(daten(), {})["index.html"]
+        self.assertIn('<a href="info.html">nach meiner Berechnung</a></h1>', html)
+
+    def test_lange_marken_brechen_an_der_wortgrenze(self):
+        self.assertEqual(seiten.trennbar("TotalEnergies"), "Total<wbr>Energies")
+        self.assertEqual(seiten.trennbar("AGIP ENI & Co"), "AGIP ENI &amp; Co")
 
     def test_ohne_daten(self):
         fertig = self.bauen([], {})
@@ -34,12 +77,12 @@ class Seiten(unittest.TestCase):
 
     def test_veraltete_daten_werden_gemeldet(self):
         html = self.bauen(daten(JETZT - timedelta(days=2)), {})["index.html"]
-        self.assertIn("kamen keine neuen", html)
+        self.assertIn("Seit dem 16.5.2027, 13:17 Uhr kamen keine neuen", html)
 
     def test_preistraeger(self):
         html = self.bauen(daten(), ERGEBNIS)["preistraeger.html"]
         self.assertIn("gewonnen hat:", html)
-        self.assertIn("von mir ignoriert im 2. Quartal 2027", html)
+        self.assertIn("von mir ignoriert im Q2/2027", html)
 
     def test_impressum_nur_mit_angaben(self):
         self.assertNotIn("impressum.html", self.bauen(daten(), {}))
