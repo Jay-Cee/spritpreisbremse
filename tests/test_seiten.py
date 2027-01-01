@@ -67,7 +67,7 @@ class Seiten(unittest.TestCase):
     def test_sternchen_verlinkt_die_berechnung(self):
         html = self.bauen(daten(), {})["index.html"]
         self.assertIn("Tankstellenmarken*</h1>", html)
-        self.assertIn('* <a href="info.html">nach meiner Berechnung</a></p>', html)
+        self.assertIn('* <a href="info.html">nach meiner Berechnung</a><br>\nAlle Angaben', html)
 
     def test_lange_marken_brechen_an_der_wortgrenze(self):
         self.assertEqual(seiten.trennbar("TotalEnergies"), "Total<wbr>Energies")
