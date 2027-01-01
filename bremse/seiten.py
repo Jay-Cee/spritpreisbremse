@@ -38,13 +38,15 @@ def dateinamen(cfg):
 def startseite(daten, jetzt, cfg, ergebnisse):
     letzter = daten[-1]["zeitpunkt"] if daten else None
     zeilen = zeitraum_zeilen(daten, jetzt, letzter, cfg) if daten else []
+    satz, ausblick = satz_marke(daten, jetzt, cfg, ergebnisse)
     warnung = ""
     if letzter and jetzt - letzter > timedelta(hours=24):
         warnung = (f"<p><strong>Seit dem {datum(letzter)}, {letzter.hour}:{letzter:%M} Uhr kamen keine neuen "
                    "Preise an.</strong></p>")
     inhalt = vorlage(
         "index.html",
-        satz=satz_marke(daten, jetzt, cfg, ergebnisse),
+        satz=satz,
+        ausblick=ausblick,
         warnung=warnung,
         tafel=tafel(zeilen) if zeilen else "<p>Die ersten Werte erscheinen in Kürze.</p>",
         fakten=fakten(daten, letzter, jetzt, cfg) if letzter else "",
@@ -132,21 +134,23 @@ def tafel(zeilen):
 
 
 def satz_marke(daten, jetzt, cfg, ergebnisse):
-    """Der Satz unter der Überschrift.
+    """(Satz unter der Überschrift, kleine Zeile unter der Tabelle).
 
-    Mit abgeschlossenem Vorquartal steht dessen Ergebnis oben und der Ausblick klein
-    darunter. Ohne Vorquartal ist der vorläufige Stand selbst der Hauptsatz.
+    Mit abgeschlossenem Vorquartal steht dessen Ergebnis oben und der Ausblick unter der
+    Tabelle. Ohne Vorquartal ist der vorläufige Stand selbst der Hauptsatz.
     """
     q = quartal(jetzt)
     vorher = vorquartal(q)
-    satz = ""
+    satz = ausblick = ""
     if vorher in ergebnisse:
         satz = vorlage("satz_aktuell.html", **satz_werte(vorher, ergebnisse[vorher][0]))
     liste, _ = rangliste([z for z in daten if quartal(z["zeitpunkt"]) == q], cfg)
     if liste:
-        satz += vorlage("satz_ausblick.html" if satz else "satz_vorlaeufig.html",
-                        ende=datum(quartalsende(q)), **satz_werte(q, liste))
-    return satz
+        werte = satz_werte(q, liste)
+        ausblick = vorlage("satz_ausblick.html" if satz else "satz_festlegung.html",
+                           ende=datum(quartalsende(q)), **werte)
+        satz = satz or vorlage("satz_vorlaeufig.html", **werte)
+    return satz, ausblick
 
 
 def satz_werte(q, liste):

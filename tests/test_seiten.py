@@ -29,8 +29,9 @@ class Seiten(unittest.TestCase):
                           "<span>Bei Beta &amp; Co tanke ich deswegen im Q2/2027 nicht.</span></p>")
         ausblick = html.index('<p class="leise ausblick">Im Q2/2027 bisher am teuersten: '
                               "Alpha. Festlegung am 30.6.2027.</p>")
-        self.assertTrue(html.index("</h1>") < fest < ausblick < html.index("Mittelwert aus")
-                        < html.index('<div class="tafel">'))
+        motto = html.index('<p class="motto">Der Markt muss regeln, was die Politik nicht schafft.</p>')
+        self.assertTrue(html.index("</h1>") < fest < motto < html.index("Mittelwert aus")
+                        < html.index("</table>") < ausblick < html.index("Bisherige Preisträger"))
         self.assertEqual(html.count('class="satz"'), 1)
         self.assertIn("2,20<sup>0</sup>", html)
 
@@ -39,7 +40,8 @@ class Seiten(unittest.TestCase):
         html = self.bauen(daten(wann), {}, wann)["index.html"]
         self.assertIn("<span>Alpha ist im Q1/2027 bisher am teuersten*.</span> <span>Bei Alpha "
                       "werde ich deswegen im Q2/2027 nicht tanken.</span>", html)
-        self.assertIn('<p class="leise ausblick">Festlegung am 31.3.2027.</p>', html)
+        self.assertLess(html.index("</table>"),
+                        html.index('<p class="leise ausblick">Festlegung am 31.3.2027.</p>'))
         self.assertNotIn("bisher am teuersten:", html)
 
     def test_jahreswechsel_vorlaeufig(self):
