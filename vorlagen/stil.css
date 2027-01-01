@@ -178,8 +178,8 @@ a {
 
 /* ==================== Tabelle ==================== */
 
-/* Farbige Fläche um die Tabelle. Abgeschnitten wird, damit auch die dunkle letzte Zeile
-   runde Ecken bekommt. */
+/* Farbige Fläche um die Tabelle. Abgeschnitten wird, damit am Handy auch die dunkle erste
+   Zeile runde Ecken bekommt: Dort fehlen die Spaltenköpfe darüber. */
 .tafel {
   margin: 1.75rem 0 1rem;
   border-radius: .75rem;
@@ -208,9 +208,10 @@ tr > :first-child {
   padding-left: 1.5rem;
 }
 
-/* Spaltenköpfe "Platz 1" bis "Platz 3" */
+/* Spaltenköpfe "Platz 1" bis "Platz 3". Der Abstand nach unten hält sie von der dunklen
+   Zeile frei, die direkt darunter beginnt. */
 thead th {
-  padding-bottom: 0;
+  padding-bottom: .75rem;
   font-size: .9375rem;
   color: var(--tafelklein);
 }
@@ -260,12 +261,17 @@ sup {
   display: none;
 }
 
-/* Der Quartalsschnitt entscheidet, wo nicht getankt wird. Deshalb hebt er sich ab. */
+/* Der Quartalsschnitt entscheidet, wo nicht getankt wird. Deshalb steht er oben und hebt
+   sich ab. */
 .quartal {
   --tafelklein: var(--quartalklein);
-  border-top: 0;
   background: var(--quartal);
   color: #fff;
+}
+
+/* Darunter keine Trennlinie, der Farbwechsel trennt schon */
+.quartal + tr {
+  border-top: 0;
 }
 
 .quartal b,
@@ -340,6 +346,11 @@ sup {
    Steht am Ende, damit diese Regeln die oberen überschreiben. */
 
 @media (max-width: 46rem) {
+  /* Weniger Abstand als am PC, damit der Quartalsschnitt ohne Scrollen zu sehen ist */
+  .motto {
+    margin-top: 1.25rem;
+  }
+
   .liste li {
     grid-template-columns: 1fr;
   }

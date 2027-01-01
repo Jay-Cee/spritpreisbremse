@@ -92,16 +92,19 @@ def impressum(cfg):
 # ---------------------------------------------------------------- Teile der Startseite
 
 def zeitraum_zeilen(daten, jetzt, letzter, cfg):
-    """Die Tabellenzeilen Tag, Woche, Monat und Quartalsschnitt."""
+    """Die Tabellenzeilen Quartalsschnitt, Monat, Woche und Tag.
+
+    Der Quartalsschnitt steht oben, damit er am Handy ohne Scrollen zu sehen ist.
+    """
     heute = jetzt.date()
     montag = heute - timedelta(days=heute.weekday())
     am_tag = len({z["zeitpunkt"] for z in daten if z["zeitpunkt"].date() == letzter.date()})
     zeilen = []
     for name, gilt in (
-        ("Tag", lambda t: t == letzter),
-        ("Woche", lambda t: t.date() >= montag),
-        ("Monat", lambda t: (t.year, t.month) == (heute.year, heute.month)),
         ("Quartalsschnitt", lambda t: quartal(t) == quartal(heute)),
+        ("Monat", lambda t: (t.year, t.month) == (heute.year, heute.month)),
+        ("Woche", lambda t: t.date() >= montag),
+        ("Tag", lambda t: t == letzter),
     ):
         auswahl = [z for z in daten if gilt(z["zeitpunkt"])]
         liste, n = rangliste(auswahl, cfg)

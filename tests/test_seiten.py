@@ -62,6 +62,12 @@ class Seiten(unittest.TestCase):
             self.assertIn(f'<tr><th scope="row"><b>{name}</b>', html)
         self.assertIn('<tr class="quartal"><th scope="row"><b>Quartalsschnitt</b>', html)
 
+    def test_quartalsschnitt_steht_oben(self):
+        html = self.bauen(daten(), {})["index.html"]
+        stellen = [html.index(f'<th scope="row"><b>{name}</b>')
+                   for name in ("Quartalsschnitt", "Monat", "Woche", "Tag")]
+        self.assertEqual(stellen, sorted(stellen))
+
     def test_sternchen_verlinkt_die_berechnung(self):
         html = self.bauen(daten(), {})["index.html"]
         self.assertIn("Tankstellenmarken*</h1>", html)
