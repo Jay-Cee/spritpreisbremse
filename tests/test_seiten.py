@@ -25,7 +25,7 @@ class Seiten(unittest.TestCase):
 
     def test_mit_vorquartal_steht_das_ergebnis_oben(self):
         html = self.bauen(daten(), ERGEBNIS)["index.html"]
-        fest = html.index('<p class="satz"><span>Beta &amp; Co war im Q1/2027 am teuersten.</span> '
+        fest = html.index('<p class="satz"><span>Beta &amp; Co war im Q1/2027 am teuersten*.</span> '
                           "<span>Bei Beta &amp; Co tanke ich deswegen im Q2/2027 nicht.</span></p>")
         ausblick = html.index('<p class="leise ausblick">Im Q2/2027 bisher am teuersten: '
                               "Alpha. Festlegung am 30.6.2027.</p>")
@@ -37,7 +37,7 @@ class Seiten(unittest.TestCase):
     def test_ohne_vorquartal_ist_der_satz_vorlaeufig(self):
         wann = datetime(2027, 2, 3, 13, 17, tzinfo=ZEITZONE)
         html = self.bauen(daten(wann), {}, wann)["index.html"]
-        self.assertIn("<span>Alpha ist im Q1/2027 bisher am teuersten.</span> <span>Bei Alpha "
+        self.assertIn("<span>Alpha ist im Q1/2027 bisher am teuersten*.</span> <span>Bei Alpha "
                       "werde ich deswegen im Q2/2027 nicht tanken.</span>", html)
         self.assertIn('<p class="leise ausblick">Festlegung am 31.3.2027.</p>', html)
         self.assertNotIn("bisher am teuersten:", html)
@@ -45,14 +45,14 @@ class Seiten(unittest.TestCase):
     def test_jahreswechsel_vorlaeufig(self):
         wann = datetime(2027, 11, 3, 13, 17, tzinfo=ZEITZONE)
         html = self.bauen(daten(wann), {}, wann)["index.html"]
-        self.assertIn("Alpha ist im Q4/2027 bisher am teuersten.", html)
+        self.assertIn("Alpha ist im Q4/2027 bisher am teuersten*.", html)
         self.assertIn("deswegen im Q1/2028 nicht tanken.", html)
         self.assertIn("Festlegung am 31.12.2027.", html)
 
     def test_jahreswechsel_mit_ergebnis(self):
         wann = datetime(2028, 1, 1, 7, 17, tzinfo=ZEITZONE)
         html = self.bauen(daten(wann), {(2027, 4): ERGEBNIS[2027, 1]}, wann)["index.html"]
-        self.assertIn("Beta &amp; Co war im Q4/2027 am teuersten.", html)
+        self.assertIn("Beta &amp; Co war im Q4/2027 am teuersten*.", html)
         self.assertIn("deswegen im Q1/2028 nicht.", html)
         self.assertIn("Im Q1/2028 bisher am teuersten: Alpha. Festlegung am 31.3.2028.", html)
 
@@ -62,9 +62,10 @@ class Seiten(unittest.TestCase):
             self.assertIn(f'<tr><th scope="row"><b>{name}</b>', html)
         self.assertIn('<tr class="quartal"><th scope="row"><b>Quartalsschnitt</b>', html)
 
-    def test_ueberschrift_verlinkt_die_berechnung(self):
+    def test_sternchen_verlinkt_die_berechnung(self):
         html = self.bauen(daten(), {})["index.html"]
-        self.assertIn('<a href="info.html">nach meiner Berechnung</a></h1>', html)
+        self.assertIn("Tankstellenmarken*</h1>", html)
+        self.assertIn('* <a href="info.html">nach meiner Berechnung</a></p>', html)
 
     def test_lange_marken_brechen_an_der_wortgrenze(self):
         self.assertEqual(seiten.trennbar("TotalEnergies"), "Total<wbr>Energies")
