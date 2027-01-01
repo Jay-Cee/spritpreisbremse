@@ -1,11 +1,21 @@
 import unittest
+from unittest import mock
 
-from bremse.abruf import preis, preise_aus
+from bremse.abruf import abrufen, preis, preise_aus
 from bremse.gemeinsam import Fehler
-from tests.beispiel import preisseite
+from tests.beispiel import konfiguration, preisseite
 
 
 class Abruf(unittest.TestCase):
+    def test_kennung_mit_und_ohne_adresse(self):
+        for adresse, kennung in (
+            (konfiguration()["seite"]["adresse"], "Spritpreisbremse/1.0"),
+            ("https://example.org/", "Spritpreisbremse/1.0 (+https://example.org/)"),
+        ):
+            with mock.patch("urllib.request.urlopen") as urlopen:
+                abrufen(adresse)
+            self.assertEqual(urlopen.call_args[0][0].get_header("User-agent"), kennung)
+
     def test_preise_werden_gelesen(self):
         zeilen = preise_aus(preisseite())
         self.assertEqual(len(zeilen), 10)

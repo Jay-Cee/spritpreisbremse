@@ -9,7 +9,7 @@ from html import escape
 from pathlib import Path
 from string import Template
 
-from .auswertung import folgequartal, quartal, quartalsende, rangliste, vorquartal
+from .auswertung import MIN_ANTEIL, folgequartal, quartal, rangliste, vorquartal
 from .gemeinsam import ABRUFMINUTE, STUNDEN, Fehler
 
 VORLAGEN = Path(__file__).resolve().parent.parent / "vorlagen"
@@ -63,7 +63,8 @@ def info(cfg):
         liste = " und ".join(filter(None, [", ".join(namen[:-1]), namen[-1]]))
         ohne = f", ohne {liste}, weil das keine einzelnen Marken sind"
     inhalt = vorlage("info.html", von=STUNDEN[0], bis=STUNDEN[-1], ohne=ohne,
-                     mindestens=cfg["auswertung"]["mindestens"], impressum=link_impressum(cfg))
+                     mindestens=cfg["auswertung"]["mindestens"], anteil=round(MIN_ANTEIL * 100),
+                     impressum=link_impressum(cfg))
     return geruest("Warum und wie ich rechne – Spritpreisbremse", inhalt, klasse="seite text")
 
 
@@ -76,8 +77,7 @@ def preistraeger(jetzt, cfg, ergebnisse):
         text = vorlage("preistraeger_liste.html", zeilen=zeilen,
                        haben="haben" if mehrere else "hat")
     else:
-        ab = quartalsende(quartal(jetzt)) + timedelta(days=1)
-        text = vorlage("preistraeger_leer.html", ab=datum(ab))
+        text = vorlage("preistraeger_leer.html", quartal=kurz(quartal(jetzt)))
     inhalt = vorlage("preistraeger.html", liste=text, impressum=link_impressum(cfg))
     return geruest("Preisträger der Vergangenheit – Spritpreisbremse", inhalt)
 
@@ -137,7 +137,8 @@ def satz_marke(daten, jetzt, cfg, ergebnisse):
     """(Satz unter der Überschrift, kleine Zeile unter der Tabelle).
 
     Mit abgeschlossenem Vorquartal steht dessen Ergebnis oben und der Ausblick unter der
-    Tabelle. Ohne Vorquartal ist der vorläufige Stand selbst der Hauptsatz.
+    Tabelle. Ohne Vorquartal ist der vorläufige Stand selbst der Hauptsatz, der Ausblick
+    bleibt dann leer.
     """
     q = quartal(jetzt)
     vorher = vorquartal(q)
@@ -147,9 +148,10 @@ def satz_marke(daten, jetzt, cfg, ergebnisse):
     liste, _ = rangliste([z for z in daten if quartal(z["zeitpunkt"]) == q], cfg)
     if liste:
         werte = satz_werte(q, liste)
-        ausblick = vorlage("satz_ausblick.html" if satz else "satz_festlegung.html",
-                           ende=datum(quartalsende(q)), **werte)
-        satz = satz or vorlage("satz_vorlaeufig.html", **werte)
+        if satz:
+            ausblick = vorlage("satz_ausblick.html", **werte)
+        else:
+            satz = vorlage("satz_vorlaeufig.html", **werte)
     return satz, ausblick
 
 

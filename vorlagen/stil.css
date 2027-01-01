@@ -1,47 +1,393 @@
-:root{--grund:#f5f7fa;--text:#16202c;--leise:#515e6d;--linie:#d5dce4;
---tafel:#dfe6ee;--tafeltext:#1b2a3a;--tafelklein:#4a5b6e;--tafellinie:#1b2a3a1f;--quartal:#12305c;--quartalklein:#c3d2e8}
-@media(prefers-color-scheme:dark){:root{--grund:#10151c;--text:#e8edf3;--leise:#a1adba;--linie:#2c3744;
---tafel:#263444;--tafeltext:#dbe4ee;--tafelklein:#a9b8c8;--tafellinie:#dbe4ee1f;--quartal:#1d4a8a;--quartalklein:#c9d8ee}}
-*{box-sizing:border-box}body{margin:0;background:var(--grund);color:var(--text);
-font:1.0625rem/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.seite{max-width:62rem;margin:auto;padding:2rem 1.25rem 3rem}
-h1,.satz{font-weight:700;max-width:none;font-size:clamp(1.75rem,4.5vw,2.5rem);line-height:1.15;letter-spacing:-.015em;margin:0 0 .5rem;text-wrap:balance}
-p{margin:0 0 1rem;max-width:65ch}a{color:inherit;text-underline-offset:.2em}
-.tafel{background:var(--tafel);color:var(--tafeltext);border-radius:.75rem;margin:1.75rem 0 1rem;overflow:hidden}
-table{width:100%;border-collapse:collapse;table-layout:fixed}
-th,td{text-align:left;vertical-align:top;padding:1.1rem .75rem 1.1rem 0;font-weight:400}
-tr>:first-child{padding-left:1.5rem}
-thead th{padding-bottom:0;font-size:.9375rem;color:var(--tafelklein)}
-tbody tr+tr{border-top:1px solid var(--tafellinie)}
-tbody th b{display:block;font-size:1.125rem;line-height:1.3;font-weight:400}
-tbody th span{display:block;font-size:.875rem;color:var(--tafelklein)}
-.marke{display:block;font-size:1.125rem;line-height:1.3;overflow-wrap:anywhere}
-.preis{font-size:1.25rem;line-height:1.3;font-variant-numeric:tabular-nums}
-tbody .quartal{--tafelklein:var(--quartalklein);background:var(--quartal);color:#fff;border-top:0}
-.quartal b,.quartal .marke{font-size:1.25rem;font-weight:700}.quartal .preis{font-size:1.5rem;font-weight:700}
-sup{font-size:.6em;line-height:0;vertical-align:.5em}
-.einleitung{font-size:1.5rem;font-weight:800;line-height:1.3;margin:2.5rem 0 .75rem}
-.liste{list-style:none;margin:0;padding:0;max-width:46rem}
-.liste li{display:grid;grid-template-columns:10rem 1fr 18rem;gap:0 1.5rem;align-items:baseline;
-padding:.75rem 0;border-top:1px solid var(--linie)}.liste b{font-size:1.25rem}
-.platz{display:none}
-.fazit{font-size:clamp(1.5rem,4vw,2.25rem);line-height:1.25;font-weight:800;max-width:none;margin:0 0 .5rem;text-wrap:balance}
-.fakten{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:1.25rem 2rem;margin:2.5rem 0 0;
-padding-top:1.5rem;border-top:1px solid var(--linie)}
-.fakten dt{font-size:.9375rem;color:var(--leise)}.fakten dd{margin:0;font-weight:600}
-.leise+.fazit{margin-top:2rem}
-.titel{font-size:1.1875rem;font-weight:600;line-height:1.5;letter-spacing:normal}
-.satz{font-size:clamp(1.5rem,4vw,1.75rem);overflow-wrap:break-word}.satz span{display:block}
-.motto{font-size:1.1875rem;margin:2.5rem 0 1.25rem}
-.ausblick{font-size:.9375rem;margin:0 0 1.25rem}
-.intro{max-width:none}.info{display:inline-block;color:var(--text)}
-.info span{display:inline-grid;place-items:center;width:1.25rem;height:1.25rem;margin-right:.35rem;border-radius:50%;
-background:var(--text);color:var(--grund);font:700 .8125rem/1 Georgia,serif}
-.text h2{font-size:1.25rem;line-height:1.3;margin:2.25rem 0 .5rem}.text h1{margin-bottom:1rem}
-.mehr{margin:2rem 0 0;font-weight:600}
-.leise{color:var(--leise)}.klein{font-size:.9375rem;margin-top:2rem}
-@media(max-width:46rem){.liste li{grid-template-columns:1fr}thead{display:none}
-tbody tr{display:grid;grid-template-columns:repeat(3,1fr);padding:1rem;gap:.5rem .4rem}
-tbody tr>*,tbody tr>:first-child{padding:0}tbody th{grid-column:1/-1}
-.marke{font-size:.8125rem}.preis{font-size:1.0625rem}.quartal .marke{font-size:.875rem}.quartal .preis{font-size:1.2rem}
-.platz{display:block;font-size:.875rem;color:var(--tafelklein)}}
+/* Aussehen aller Seiten. Der Inhalt wird beim Bauen in jede Seite eingesetzt, damit der
+   Browser keine zweite Datei laden muss. */
+
+
+/* ==================== Farben ====================
+   Neutral und leicht bläulich. Text hat auf seinem Hintergrund mindestens 4,5:1 Kontrast. */
+
+:root {
+  --grund: #f5f7fa;          /* Hintergrund der Seite */
+  --text: #16202c;           /* normaler Text */
+  --leise: #515e6d;          /* Nebensächliches: Erklärtext, Fußzeile */
+  --linie: #d5dce4;          /* Trennlinien außerhalb der Tabelle */
+  --tafel: #dfe6ee;          /* Tabelle: Hintergrund von Tag, Woche und Monat */
+  --tafeltext: #1b2a3a;      /* Tabelle: Marken und Preise */
+  --tafelklein: #4a5b6e;     /* Tabelle: kleine Angaben wie "seit 1.1." */
+  --tafellinie: #1b2a3a1f;   /* Tabelle: Linien, durchscheinend, damit sie fein bleiben */
+  --quartal: #12305c;        /* Quartalsschnitt: kräftiger Hintergrund, weil er entscheidet */
+  --quartalklein: #c3d2e8;   /* Quartalsschnitt: kleine Angaben auf dem Dunkelblau */
+}
+
+/* Dieselben Farben für Geräte, die auf dunkel gestellt sind */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --grund: #10151c;
+    --text: #e8edf3;
+    --leise: #a1adba;
+    --linie: #2c3744;
+    --tafel: #263444;
+    --tafeltext: #dbe4ee;
+    --tafelklein: #a9b8c8;
+    --tafellinie: #dbe4ee1f;
+    --quartal: #1d4a8a;      /* heller als am Tag, sonst verschwindet die Zeile im Dunkeln */
+    --quartalklein: #c9d8ee;
+  }
+}
+
+
+/* ==================== Grundlagen ==================== */
+
+* {
+  box-sizing: border-box;
+}
+
+/* Schrift des Geräts: nichts nachzuladen, auch nicht von fremden Servern */
+body {
+  margin: 0;
+  background: var(--grund);
+  color: var(--text);
+  font: 1.0625rem/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.seite {
+  max-width: 62rem;
+  margin: auto;
+  padding: 2rem 1.25rem 3rem;
+}
+
+/* Der Satz mit der Marke ist die eigentliche Schlagzeile und sieht deshalb aus wie eine */
+h1,
+.satz {
+  margin: 0 0 .5rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -.015em;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(1.75rem, 4.5vw, 2.5rem);
+}
+
+/* Begrenzte Zeilenlänge, damit Fließtext am PC lesbar bleibt */
+p {
+  max-width: 65ch;
+  margin: 0 0 1rem;
+}
+
+/* Links erkennt man am Unterstrich, eine eigene Farbe brauchen sie nicht */
+a {
+  color: inherit;
+  text-underline-offset: .2em;
+}
+
+.leise {
+  color: var(--leise);
+}
+
+/* Fußzeile jeder Seite */
+.klein {
+  margin-top: 2rem;
+  font-size: .9375rem;
+}
+
+/* Erklärzeile über Tabelle und Preisträgern, soll am PC in eine Zeile passen */
+.intro {
+  max-width: none;
+}
+
+/* Link "So rechne ich": bleibt beim Umbruch mit seinem Zeichen zusammen */
+.info {
+  display: inline-block;
+  color: var(--text);
+}
+
+/* Das runde i davor */
+.info span {
+  display: inline-grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-right: .35rem;
+  border-radius: 50%;
+  background: var(--text);
+  color: var(--grund);
+  font: 700 .8125rem/1 Georgia, serif;
+}
+
+
+/* ==================== Startseite ==================== */
+
+/* Überschrift, hier klein: Auffallen soll der Satz mit der Marke darunter */
+.titel {
+  font-size: 1.1875rem;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: normal;
+}
+
+.satz {
+  max-width: none;
+  font-size: clamp(1.5rem, 4vw, 1.75rem);
+  overflow-wrap: break-word;   /* lange Markennamen ragen am Handy sonst hinaus */
+}
+
+/* Jeder der beiden Sätze beginnt auf einer eigenen Zeile */
+.satz span {
+  display: block;
+}
+
+/* Satz über Markt und Politik: so groß wie die Überschrift, mit Abstand zur Marke */
+.motto {
+  margin: 2.5rem 0 1.25rem;
+  font-size: 1.1875rem;
+}
+
+/* Zwischenstand des laufenden Quartals, direkt unter der Tabelle */
+.ausblick {
+  margin: 0 0 1.25rem;
+  font-size: .9375rem;
+}
+
+/* Link zu den bisherigen Preisträgern */
+.mehr {
+  margin: 2rem 0 0;
+  font-weight: 600;
+}
+
+/* Letzte und nächste Abfrage, günstigste Marke: nebeneinander, so viele wie Platz haben */
+.fakten {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 1.25rem 2rem;
+  margin: 2.5rem 0 0;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--linie);
+}
+
+.fakten dt {
+  font-size: .9375rem;
+  color: var(--leise);
+}
+
+.fakten dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+
+/* ==================== Tabelle ==================== */
+
+/* Farbige Fläche um die Tabelle. Abgeschnitten wird, damit auch die dunkle letzte Zeile
+   runde Ecken bekommt. */
+.tafel {
+  margin: 1.75rem 0 1rem;
+  border-radius: .75rem;
+  background: var(--tafel);
+  color: var(--tafeltext);
+  overflow: hidden;
+}
+
+/* Feste Spalten, damit die drei Plätze unabhängig vom Markennamen gleich breit sind */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+th,
+td {
+  padding: 1.1rem .75rem 1.1rem 0;
+  font-weight: 400;
+  text-align: left;
+  vertical-align: top;
+}
+
+/* Abstand zum linken Rand der farbigen Fläche */
+tr > :first-child {
+  padding-left: 1.5rem;
+}
+
+/* Spaltenköpfe "Platz 1" bis "Platz 3" */
+thead th {
+  padding-bottom: 0;
+  font-size: .9375rem;
+  color: var(--tafelklein);
+}
+
+tbody tr + tr {
+  border-top: 1px solid var(--tafellinie);
+}
+
+/* Zeilenname: Tag, Woche, Monat. Fett ist nur der Quartalsschnitt. */
+tbody th b {
+  display: block;
+  font-size: 1.125rem;
+  font-weight: 400;
+  line-height: 1.3;
+}
+
+/* Kleine Angaben unter dem Zeilennamen */
+tbody th span {
+  display: block;
+  font-size: .875rem;
+  color: var(--tafelklein);
+}
+
+.marke {
+  display: block;
+  font-size: 1.125rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;   /* lange Namen brechen um, statt in die Nachbarspalte zu ragen */
+}
+
+/* Gleich breite Ziffern, damit die Preise untereinander vergleichbar stehen */
+.preis {
+  font-size: 1.25rem;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Hochgestellte letzte Ziffer wie am Preismast, ohne die Zeile höher zu machen */
+sup {
+  font-size: .6em;
+  line-height: 0;
+  vertical-align: .5em;
+}
+
+/* Platznummer in der Zelle: nur am Handy nötig, am PC steht sie im Spaltenkopf */
+.platz {
+  display: none;
+}
+
+/* Der Quartalsschnitt entscheidet, wo nicht getankt wird. Deshalb hebt er sich ab. */
+.quartal {
+  --tafelklein: var(--quartalklein);
+  border-top: 0;
+  background: var(--quartal);
+  color: #fff;
+}
+
+.quartal b,
+.quartal .marke {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.quartal .preis {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+
+/* ==================== Preisträger ==================== */
+
+/* Großer Hinweis, solange es noch keinen Preisträger gibt */
+.fazit {
+  max-width: none;
+  margin: 2rem 0 .5rem;
+  font-size: clamp(1.5rem, 4vw, 2.25rem);
+  font-weight: 800;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+/* Zeile über der Liste */
+.einleitung {
+  margin: 2.5rem 0 .75rem;
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.liste {
+  max-width: 46rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Quartal, Marke und "von mir ignoriert" stehen in allen Zeilen genau untereinander */
+.liste li {
+  display: grid;
+  grid-template-columns: 10rem 1fr 18rem;
+  gap: 0 1.5rem;
+  align-items: baseline;
+  padding: .75rem 0;
+  border-top: 1px solid var(--linie);
+}
+
+.liste b {
+  font-size: 1.25rem;
+}
+
+
+/* ==================== Info und Impressum ==================== */
+
+/* Reine Textseiten: mehr Luft vor als nach einer Überschrift, damit sie zum Text darunter gehört */
+.text h1 {
+  margin-bottom: 1rem;
+}
+
+.text h2 {
+  margin: 2.25rem 0 .5rem;
+  font-size: 1.25rem;
+  line-height: 1.3;
+}
+
+
+/* ==================== Handy ====================
+   Steht am Ende, damit diese Regeln die oberen überschreiben. */
+
+@media (max-width: 46rem) {
+  .liste li {
+    grid-template-columns: 1fr;
+  }
+
+  /* Vier Spalten sind zu schmal: Der Zeilenname rückt über die drei Plätze, und die
+     Platznummern stehen in den Zellen statt im Spaltenkopf. */
+  thead {
+    display: none;
+  }
+
+  tbody tr {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: .5rem .4rem;
+    padding: 1rem;
+  }
+
+  /* Den Abstand macht jetzt die Zeile. Die erste Zelle ist eigens genannt, weil ihr
+     linker Abstand oben genauer festgelegt ist und sonst bliebe. */
+  tbody tr > *,
+  tbody tr > :first-child {
+    padding: 0;
+  }
+
+  tbody th {
+    grid-column: 1 / -1;
+  }
+
+  .platz {
+    display: block;
+    font-size: .875rem;
+    color: var(--tafelklein);
+  }
+
+  /* Kleiner, damit drei Marken und Preise nebeneinander passen */
+  .marke {
+    font-size: .8125rem;
+  }
+
+  .preis {
+    font-size: 1.0625rem;
+  }
+
+  .quartal .marke {
+    font-size: .875rem;
+  }
+
+  .quartal .preis {
+    font-size: 1.2rem;
+  }
+}

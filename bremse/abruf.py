@@ -15,8 +15,8 @@ PREIS_MIN, PREIS_MAX = 800, 4000   # plausibler Bereich in Zehntelcent
 
 
 def abrufen(adresse):
-    """Liefert die Preisseite unverändert als Bytes. adresse steht in der Kennung."""
-    kennung = f"Spritpreisbremse/1.0 (+{adresse})"
+    """Liefert die Preisseite unverändert als Bytes. adresse steht in der Kennung, falls gesetzt."""
+    kennung = "Spritpreisbremse/1.0" + (f" (+{adresse})" if adresse else "")
     anfrage = urllib.request.Request(QUELLE, headers={"User-Agent": kennung})
     try:
         with urllib.request.urlopen(anfrage, timeout=30) as antwort:
